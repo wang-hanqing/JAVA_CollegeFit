@@ -7,6 +7,12 @@
 - Removed the browser preview: the web_browser/ folder and the --web mode (WEB flag, browser export and its message).
   The deliverable is the Swing desktop app; CollegeFit.jar is now in the repository root.
 - Link copy box kept for desktops where a browser cannot be opened (message keys renamed web.link* to link.copy*).
+- Explore cards: each priority is shown as a small label and a large number with a small unit
+  ("Avg cost after grants" / "$1,029 a year*", "Admission" / "54% admitted"), so the key numbers stand out.
+  Two new messages: card.unit.year, card.unit.admitted.
+- College details: the five key numbers at the top are larger (22 pt) with full labels (icons removed to make room),
+  and every fact is stacked as a small label, the value (large when short), then a small grey note.
+  Only DetailsPanel.tile() and factRow() changed; wording is unchanged. Compare and Next steps are unchanged.
 - Tests: 81, all passing.
 - UI_UX/: screenshots of all six steps (v0.5_flow_*.png).
 

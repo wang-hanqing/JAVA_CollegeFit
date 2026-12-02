@@ -26,7 +26,7 @@ class OptionCard extends Ui.Card {
         col.add(Box.createVerticalStrut(8));
         List<StudentProfile.Priority> shown = topTwo(s);
         if (!shown.contains(StudentProfile.Priority.STUDY))
-            col.add(Ui.left(line("", Messages.get("lens.program"), Ui.INK, Ui.escape(r.programLine(s)))));
+            col.add(Ui.left(priorityLine(StudentProfile.Priority.STUDY, "", s, r)));
         for (int i = 0; i < shown.size(); i++) {
             String tag = s.hasPriorities() ? "#" + (i + 1) : "";
             col.add(Ui.left(priorityLine(shown.get(i), tag, s, r)));
@@ -58,44 +58,72 @@ class OptionCard extends Ui.Card {
         return s.getPriorities().subList(0, Math.min(2, s.getPriorities().size()));
     }
 
+    /**
+     * One priority on the card, in two rows like a stat: a small label ("#1 Avg cost after grants"),
+     * then the number large and its unit small ("$4,976 a year*"). Text values stay at normal size.
+     */
     static JComponent priorityLine(StudentProfile.Priority p, String tag, StudentProfile s, CollegeRecommendation r) {
         College c = r.college;
-        String value;
+        String big = null, unit = "", plain = null;
         switch (p) {
             case COSTS: {
                 Integer cost = RecommendationEngine.comparableCost(s, c);
                 boolean oos = c.isPublic() && s.hasHomeState() && !s.getHomeState().equals(c.state);
-                value = cost != null ? "<b>" + Messages.money(cost) + "/yr*</b>"
-                    : Ui.escape(Messages.get(oos ? "card.cost.oosNotComparable" : "card.cost.notReported"));
+                if (cost != null) { big = Messages.money(cost); unit = Messages.get("card.unit.year"); }
+                else plain = Messages.get(oos ? "card.cost.oosNotComparable" : "card.cost.notReported");
                 break;
             }
             case GRADUATION:
-                value = c.completionRate == null ? Ui.escape(Messages.get("notReported"))
-                    : "<b>" + Math.round(c.completionRate * 100) + "%</b> " + Ui.escape(Messages.get("card.completion.measure", c.completionYears));
+                if (c.completionRate == null) plain = Messages.get("notReported");
+                else { big = Math.round(c.completionRate * 100) + "%"; unit = Messages.get("card.completion.measure", c.completionYears); }
                 break;
             case ADMISSION:
-                value = Ui.escape(Boolean.TRUE.equals(c.openAdmission) ? Messages.get("ac.open")
-                    : c.admissionRate != null && c.admissionRate > 0 ? Messages.get("card.admission.rate", Math.round(c.admissionRate * 100) + "%")
-                    : Messages.get("notReported"));
+                if (Boolean.TRUE.equals(c.openAdmission)) big = Messages.get("ac.open");
+                else if (c.admissionRate != null && c.admissionRate > 0) { big = Math.round(c.admissionRate * 100) + "%"; unit = Messages.get("card.unit.admitted"); }
+                else plain = Messages.get("notReported");
                 break;
             case STUDY:
-                value = Ui.escape(r.programLine(s));
+                plain = r.programLine(s);
                 break;
             default:
-                value = r.socialHtml();
+                plain = null;
         }
-        Color color = p == StudentProfile.Priority.COSTS ? Ui.FINANCIAL : p == StudentProfile.Priority.GRADUATION ? Ui.PURPLE
-            : p == StudentProfile.Priority.CAMPUS ? Ui.SOCIAL : Ui.ACADEMIC;
-        return line(tag, Messages.get("card.label." + p.name()), color, value);
+        JPanel block = Ui.column(0);
+        block.setBorder(new EmptyBorder(3, 0, 5, 0));
+        JLabel label = Ui.text(Messages.get("card.label." + p.name()), 12f, Font.BOLD, Ui.MUTED);
+        JPanel head = new JPanel();
+        head.setLayout(new BoxLayout(head, BoxLayout.X_AXIS));
+        head.setOpaque(false);
+        if (!tag.isEmpty()) { head.add(chip(tag)); head.add(Box.createHorizontalStrut(6)); }
+        head.add(label);
+        block.add(Ui.left(head));
+        block.add(Box.createVerticalStrut(2));
+        if (big != null) {
+            JPanel value = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+            ((FlowLayout) value.getLayout()).setAlignOnBaseline(true);
+            value.setOpaque(false);
+            value.add(Ui.text(big, 21f, Font.BOLD, Ui.INK));
+            if (!unit.isEmpty()) value.add(Ui.text("  " + unit, 12.5f, Font.PLAIN, Ui.MUTED));
+            block.add(Ui.left(value));
+        } else if (plain != null) {
+            block.add(Ui.left(Ui.wrap(plain, 330, 13f, Ui.INK)));
+        } else {
+            JLabel social = new JLabel("<html><div style='width:" + Ui.css(330) + "px'>" + r.socialHtml() + "</div></html>");
+            social.setFont(Ui.sans(Font.PLAIN, 13f));
+            social.setForeground(Ui.INK);
+            block.add(Ui.left(social));
+        }
+        return block;
     }
 
-    static JComponent line(String tag, String label, Color color, String html) {
-        String t = tag.isEmpty() ? "" : "<span style='background:#3b5bcc;color:#ffffff'>&nbsp;" + tag + "&nbsp;</span>&nbsp; ";
-        JLabel l = new JLabel("<html><div style='width:" + Ui.css(335) + "px'>" + t + "<b style='color:" + Ui.hex(color) + "'>"
-            + Ui.escape(label) + "</b>&nbsp;&nbsp;" + html + "</div></html>");
-        l.setFont(Ui.sans(Font.PLAIN, 12.5f));
-        l.setForeground(Ui.INK);
-        l.setBorder(new EmptyBorder(2, 0, 2, 0));
+    /** Small blue "#1" marker. */
+    static JLabel chip(String tag) {
+        JLabel l = new JLabel(tag);
+        l.setFont(Ui.sans(Font.BOLD, 11f));
+        l.setForeground(Color.WHITE);
+        l.setBackground(Ui.BLUE);
+        l.setOpaque(true);
+        l.setBorder(new EmptyBorder(1, 4, 1, 4));
         return l;
     }
 

@@ -223,7 +223,7 @@ Besides the automated checks:
 ## Project structure
 
 ```
-src/              35 Java files (about 5,100 lines) and messages_en.properties
+src/              35 Java files (about 5,200 lines) and messages_en.properties
 data/processed/   Cleaned data used by the app, plus 30-college samples for the tests
 notebooks/        Python data exploration and export (01–04)
 UI_UX/            Screenshots of the six-step journey

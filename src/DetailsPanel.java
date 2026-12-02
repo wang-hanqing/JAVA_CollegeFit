@@ -137,15 +137,16 @@ class DetailsPanel extends JPanel {
             tile("people", Ui.ORANGE, Ui.ORANGE_SOFT, Messages.get("tile.size"), size, Messages.get("tile.size.note")));
     }
 
+    /** Key number on the overview: small label, the value large, a short note. The tint carries the lens color. */
     private static JComponent tile(String icon, Color color, Color bg, String label, String value, String note) {
-        Ui.Card c = new Ui.Card(new BorderLayout(10, 0), bg, null);
-        c.setBorder(new EmptyBorder(10, 12, 10, 12));
-        c.add(Ui.bubble(icon, color, Ui.WHITE, 36), BorderLayout.WEST);
+        Ui.Card c = new Ui.Card(new BorderLayout(), bg, null);
+        c.setBorder(new EmptyBorder(10, 14, 10, 12));
         JPanel col = Ui.column(0);
-        col.add(Ui.left(Ui.text(label, 11.5f, Font.PLAIN, Ui.MUTED)));
-        col.add(Ui.left(Ui.text(value, 15.5f, Font.BOLD, Ui.INK)));
-        if (!note.isEmpty()) col.add(Ui.left(Ui.text(note, 11f, Font.PLAIN, Ui.MUTED)));
-        c.add(col, BorderLayout.CENTER);
+        col.add(Ui.left(Ui.wrap(label, 190, 12f, Ui.MUTED)));
+        col.add(Box.createVerticalStrut(2));
+        col.add(Ui.left(Ui.text(value, value.length() <= 10 ? 22f : 16f, Font.BOLD, Ui.INK)));
+        if (!note.isEmpty()) col.add(Ui.left(Ui.wrap(note, 190, 11.5f, Ui.MUTED)));
+        c.add(col, BorderLayout.NORTH);
         return c;
     }
 
@@ -216,14 +217,24 @@ class DetailsPanel extends JPanel {
         return box;
     }
 
-    /** One fact: a small grey label, then the value in bold with an optional note. Stacked so nothing overlaps. */
+    /**
+     * One fact, stacked like a stat: a small grey label, the value (large when it is a short number or word),
+     * then an optional note in small grey text. Stacked so nothing overlaps.
+     */
     private static JComponent factRow(Fact f) {
+        JPanel row = Ui.column(0);
+        row.add(Ui.left(Ui.wrap(f.label, 300, 12f, Ui.MUTED)));
+        row.add(Box.createVerticalStrut(2));
         String mark = f.match == null ? "" : f.match ? "<span style='color:#1f9d74'>&#10003;</span> " : "<span style='color:#b4475a'>&#10007;</span> ";
-        String note = f.note.isEmpty() ? "" : "<br><span style='color:#687085'>" + Ui.escape(f.note) + "</span>";
-        JLabel l = Ui.html("<span style='color:#687085'>" + Ui.escape(f.label) + "</span><br>" + mark + "<b>" + Ui.escape(f.value) + "</b>" + note,
-            300, 12.5f, Ui.INK);
-        l.setBorder(new javax.swing.border.CompoundBorder(new MatteBorder(0, 0, 1, 0, new Color(238, 240, 244)), new EmptyBorder(6, 0, 6, 0)));
-        return l;
+        boolean big = f.value.length() <= 16;
+        JLabel value = Ui.html(mark + "<b>" + Ui.escape(f.value) + "</b>", 300, big ? 18f : 13.5f, Ui.INK);
+        row.add(Ui.left(value));
+        if (!f.note.isEmpty()) {
+            row.add(Box.createVerticalStrut(2));
+            row.add(Ui.left(Ui.wrap(f.note, 300, 12f, Ui.MUTED)));
+        }
+        row.setBorder(new javax.swing.border.CompoundBorder(new MatteBorder(0, 0, 1, 0, new Color(238, 240, 244)), new EmptyBorder(7, 0, 8, 0)));
+        return row;
     }
 
     private JComponent whyVerify(CollegeRecommendation r, StudentProfile s, boolean wide) {
