@@ -1,5 +1,15 @@
 # CollegeFit Java changes
 
+## Update 17: final submission cleanup (v0.5)
+
+- README rewritten for the final report: quick start, analytics problem, data pipeline, design and Java capabilities,
+  testing (81 checks by area), data limitations, conclusion and roadmap.
+- Removed the browser preview: the web_browser/ folder and the --web mode (WEB flag, browser export and its message).
+  The deliverable is the Swing desktop app; CollegeFit.jar is attached to the release.
+- Link copy box kept for desktops where a browser cannot be opened (message keys renamed web.link* to link.copy*).
+- Tests: 81, all passing.
+- UI_UX/: screenshots of all six steps (v0.5_flow_*.png).
+
 ## Update 16: "What do you enjoy doing?" for students who are not sure (v0.5)
 
 - "I'm not sure yet" now has three short screens inside Step 2 (the six steps are unchanged):
