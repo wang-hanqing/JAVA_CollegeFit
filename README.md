@@ -30,8 +30,8 @@ It does not predict admission, promise financial aid, rank academic quality, or 
 
 Requires Java 11 or newer. No other libraries are needed.
 
-**Run the packaged app.** Download `CollegeFit.jar` from the
-[latest release](https://github.com/wang-hanqing/JAVA_CollegeFit/releases/latest). The data is packed inside the jar.
+**Run the packaged app.** [`CollegeFit.jar`](CollegeFit.jar) is in the repository root, with the data packed inside.
+Download it (or clone the repository) and run:
 
 ```bash
 java -jar CollegeFit.jar
